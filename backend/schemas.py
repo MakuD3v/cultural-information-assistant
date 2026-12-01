@@ -4,12 +4,48 @@ from datetime import datetime
 
 class UserLoginRequest(BaseModel):
     invite_code: str
+    password: Optional[str] = None
+
+class AdminLoginRequest(BaseModel):
+    username: str
+    password: str
+
+class AdminChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+class UserRegisterRequest(BaseModel):
+    full_name: str
+    school_id: str
+    role: str = "student" # student or professor
+    email: str
+    age: int
+    password: str
+
+class PendingRegistrationResponse(BaseModel):
+    id: int
+    full_name: str
+    school_id: str
+    role: str
+    email: str
+    age: int
+    status: str
+    generated_invite_code: Optional[str] = None
+    email_sent: bool = False
+    email_status_note: Optional[str] = None
+    created_at: Optional[datetime] = None
+    reviewed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
 
 class UserResponse(BaseModel):
     id: int
     invite_code: str
     full_name: str
+    school_id: Optional[str] = None
     email: Optional[str]
+    age: Optional[int] = None
     role: str
     cohort: str
     avatar_initials: str
@@ -22,6 +58,7 @@ class LocationModel(BaseModel):
     longitude: Optional[float]
     map_reference: Optional[str]
     description: Optional[str]
+    image_url: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -92,6 +129,7 @@ class LocationCreateRequest(BaseModel):
     longitude: Optional[float] = None
     map_reference: Optional[str] = None
     description: Optional[str] = None
+    image_url: Optional[str] = None
 
 class LocationUpdateRequest(BaseModel):
     name: Optional[str] = None
@@ -100,11 +138,25 @@ class LocationUpdateRequest(BaseModel):
     longitude: Optional[float] = None
     map_reference: Optional[str] = None
     description: Optional[str] = None
+    image_url: Optional[str] = None
 
 class BroadcastUpdateRequest(BaseModel):
     message: str
     time_label: Optional[str] = ""
     day_number: Optional[int] = 1
+
+class EmailSettingsRequest(BaseModel):
+    smtp_user: str
+    smtp_pass: Optional[str] = ""
+    smtp_host: Optional[str] = "smtp.gmail.com"
+    smtp_port: Optional[int] = 587
+    public_base_url: Optional[str] = ""
+
+class EmailTestRequest(BaseModel):
+    to_email: str
+
+class ProgramDaysRequest(BaseModel):
+    total_days: int
 
 class CulturalArticleModel(BaseModel):
     content_id: str
@@ -156,3 +208,13 @@ class FeedbackRequest(BaseModel):
 class ApprovalActionRequest(BaseModel):
     approval_id: int
     action: str # approve or reject
+
+class RouteStopInput(BaseModel):
+    location_id: str
+    note: Optional[str] = None
+
+class DayRouteSaveRequest(BaseModel):
+    day_number: int
+    title: str
+    stops: List[RouteStopInput]
+    status: str = "published" # draft or published

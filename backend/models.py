@@ -8,11 +8,32 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     invite_code = Column(String(50), unique=True, index=True, nullable=False)
     full_name = Column(String(100), nullable=False)
+    school_id = Column(String(60), nullable=True)
     email = Column(String(100), nullable=True)
+    password_hash = Column(String(255), nullable=True)
+    age = Column(Integer, nullable=True)
     role = Column(String(30), nullable=False, default="student") # student, professor, admin, coordinator
     cohort = Column(String(100), default="SorSU · Cohort A")
     avatar_initials = Column(String(10), default="MR")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class PendingRegistration(Base):
+    __tablename__ = "pending_registrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    full_name = Column(String(120), nullable=False)
+    school_id = Column(String(60), nullable=False, index=True)
+    role = Column(String(30), nullable=False, default="student") # student or professor
+    email = Column(String(120), nullable=False, index=True)
+    age = Column(Integer, nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    status = Column(String(20), default="pending", index=True) # pending, approved, rejected
+    generated_invite_code = Column(String(50), nullable=True)
+    email_sent = Column(Boolean, default=False)
+    email_status_note = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
 class Location(Base):
     __tablename__ = "locations"
@@ -24,6 +45,7 @@ class Location(Base):
     longitude = Column(Float, nullable=True)
     map_reference = Column(String(100), nullable=True)
     description = Column(Text, nullable=True)
+    image_url = Column(Text, nullable=True)
 
 class ItineraryActivity(Base):
     __tablename__ = "itinerary_activities"
@@ -105,5 +127,16 @@ class ProgramSetting(Base):
 
     key = Column(String(50), primary_key=True, index=True)
     value = Column(Text, nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+class DayRoute(Base):
+    __tablename__ = "day_routes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    day_number = Column(Integer, nullable=False, index=True)
+    title = Column(String(200), nullable=False)
+    stops = Column(JSON, nullable=False, default=list) # ordered list of {"location_id": ..., "note": ...}
+    status = Column(String(20), default="draft") # draft, published
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 

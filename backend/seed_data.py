@@ -31,7 +31,7 @@ def init_db():
     # 1. Seed Users
     users = [
         User(
-            invite_code="SORSU-STU-01",
+            invite_code="SORSU-CTU-01",
             full_name="Mika Reyes",
             email="mika.reyes@sorsu.edu.ph",
             role="student",

@@ -376,9 +376,85 @@ body {
 /* Modals */
 .modal-overlay {
   position: fixed; inset: 0; background-color: rgba(31,38,28,0.48);
-  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000;
 }
 .modal-overlay.open { display: flex; }
+
+.map-picker-box {
+  width: 100%;
+  height: 210px;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-divider);
+  overflow: hidden;
+  margin-top: 6px;
+  z-index: 1;
+}
+
+.route-stops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route-stop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+}
+
+.route-stop-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #00B14F;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.route-stop-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.route-stop-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.route-stop-sub {
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.route-stop-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.route-mini-btn {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--color-divider);
+  background: var(--color-card);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--color-ink);
+}
+
+.route-mini-btn.danger {
+  color: var(--color-clay);
+}
 
 .modal-content {
   background-color: var(--color-card); border-radius: 24px; padding: 22px;
@@ -406,3 +482,155 @@ body {
 .mt-4 { margin-top: 16px; }
 .mb-4 { margin-bottom: 16px; }
 .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+/* Header Controls (Language & Theme) */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-util-btn {
+  padding: 7px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--color-divider);
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Dark Mode Theme (Admin Console) */
+[data-theme="dark"] {
+  --color-bg: #121611;
+  --color-paper: #191F18;
+  --color-card: #1F261D;
+  --color-olive: #7CA249;
+  --color-olive-dark: #A5CC6E;
+  --color-sage-tint: #25331E;
+  --color-river-green: #6D9342;
+  --color-clay: #DC7B55;
+  --color-delta-blue: #6AA3BF;
+  --color-straw: #2D2618;
+  --color-ink: #EEF2EB;
+  --color-muted: #A4AE9D;
+  --color-divider: #2E382B;
+  --color-stub-border: #3D4A39;
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] body {
+  background: linear-gradient(145deg, #0E110D 0%, #171D15 100%);
+}
+
+[data-theme="dark"] .admin-header {
+  background: linear-gradient(160deg, #232A20 0%, #1B2219 100%);
+}
+
+[data-theme="dark"] .btn-preview,
+[data-theme="dark"] .nav-tab,
+[data-theme="dark"] .admin-util-btn,
+[data-theme="dark"] .btn-secondary {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-divider);
+}
+
+[data-theme="dark"] .nav-tab.active {
+  background-color: var(--color-olive);
+  color: #FFFFFF;
+  border-color: var(--color-olive);
+}
+
+[data-theme="dark"] .form-input:focus {
+  background-color: #262E23;
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .alert-banner {
+  background-color: #2D2415;
+  border-color: #5C4722;
+}
+
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.04);
+}
+
+/* Place Picture Preview & Printable Location QR Poster */
+.loc-img-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--color-divider);
+  flex-shrink: 0;
+}
+
+.loc-preview-banner {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--color-divider);
+  margin-top: 8px;
+}
+
+.print-qr-poster {
+  background: #FFFFFF;
+  color: #1F261C;
+  border: 2px solid #D5D6CB;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+.print-qr-poster img.poster-photo {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.print-qr-poster img.poster-qr {
+  width: 210px;
+  height: 210px;
+  display: block;
+  margin: 10px auto;
+  border: 1px solid #ECECE3;
+  border-radius: 12px;
+  padding: 6px;
+  background: #FFFFFF;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printLocationQrModal,
+  #printLocationQrModal .print-qr-poster,
+  #printLocationQrModal .print-qr-poster * {
+    visibility: visible !important;
+  }
+  #printLocationQrModal {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #FFFFFF !important;
+    padding: 24px !important;
+  }
+  #printLocationQrModal .modal-content {
+    box-shadow: none !important;
+    max-width: 100% !important;
+  }
+  #printLocationQrModal .modal-actions {
+    display: none !important;
+  }
+}

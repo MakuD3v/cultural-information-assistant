@@ -22,7 +22,6 @@ class MoreScreen extends StatefulWidget {
 class _MoreScreenState extends State<MoreScreen> {
   bool _showHowIAnswered = true;
   bool _keepScheduleOffline = true;
-  bool _isLargeText = false;
 
   int _articleCount = 0;
   String _sourcesLabel = 'Coming soon · Sắp ra mắt';
@@ -323,24 +322,6 @@ class _MoreScreenState extends State<MoreScreen> {
                                 ),
                               ],
                             ),
-                            const Divider(height: 24, color: MekongColors.divider),
-
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Text size',
-                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: MekongColors.ink),
-                                ),
-                                Row(
-                                  children: [
-                                    _buildTextSizeBtn('A', 14, !_isLargeText, () => setState(() => _isLargeText = false)),
-                                    const SizedBox(width: 8),
-                                    _buildTextSizeBtn('A', 18, _isLargeText, () => setState(() => _isLargeText = true)),
-                                  ],
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       ),
@@ -406,31 +387,6 @@ class _MoreScreenState extends State<MoreScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextSizeBtn(String label, double fontSize, bool isSelected, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: isSelected ? MekongColors.riverGreen : MekongColors.paper,
-          shape: BoxShape.circle,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w700,
-              color: isSelected ? Colors.white : MekongColors.ink,
             ),
           ),
         ),

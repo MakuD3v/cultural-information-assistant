@@ -1,0 +1,19 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Environment & local secrets
+.env
+backend/certs/
+backend/email_outbox/
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+
+# Flutter build artifacts
+flutter_app/.dart_tool/
+flutter_app/build/

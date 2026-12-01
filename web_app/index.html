@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="app.css">
@@ -18,29 +19,40 @@
       <div class="art-banner login-hero">
         <img src="assets/images/cantho-floating-market.jpg" alt="Can Tho Floating Market" class="hero-photo">
         <div class="exchange-tag">SorSU × CTU Exchange</div>
+        <div class="hero-utility-bar">
+          <button type="button" class="utility-pill-btn" onclick="toggleAppLanguage()" title="Switch Language"><span class="js-lang-label">VI</span></button>
+          <button type="button" class="utility-pill-btn" onclick="toggleAppTheme()" title="Light / Dark mode"><span class="js-theme-icon">🌙</span></button>
+        </div>
       </div>
 
       <div class="curved-sheet login-sheet">
-        <div class="greeting-sub">Xin chào, welcome</div>
-        <h1 class="login-heading">Your Can Tho<br>program, in one place</h1>
-        <p class="login-subtext">Your schedule, interactive map, and verified cultural notes.</p>
+        <div class="greeting-sub" data-i18n="login_greeting">Xin chào, welcome</div>
+        <h1 class="login-heading" data-i18n="login_heading">Your Can Tho<br>program, in one place</h1>
+        <p class="login-subtext" data-i18n="login_sub">Your schedule, interactive map, and verified cultural notes.</p>
 
         <div class="input-block">
-          <label class="field-label" id="loginFieldLabel">Invite code</label>
-          <input type="text" id="inviteCodeInput" value="" class="text-input" placeholder="Enter invite code (e.g. SORSU-STU-01)">
-          <span class="field-hint">Your invite sets your role: student, professor or admin.</span>
+          <label class="field-label" id="loginFieldLabel" data-i18n="login_field_label">Invite code or Email / ID</label>
+          <input type="text" id="inviteCodeInput" value="" class="text-input" data-i18n-placeholder="login_code_ph" placeholder="e.g. SORSU-CTU-01 or your email">
+          <div id="loginPasswordWrap" style="display:none; margin-top:10px;">
+            <label class="field-label" data-i18n="login_pwd_label">Password</label>
+            <input type="password" id="loginPasswordInput" value="" class="text-input" data-i18n-placeholder="login_pwd_ph" placeholder="Enter your password">
+          </div>
+          <span class="field-hint" data-i18n="login_hint">Already have an invite code? Enter it above — or sign in with your registered email/ID &amp; password.</span>
           <div id="loginError" class="login-error" style="display:none;"></div>
         </div>
 
-        <button class="btn btn-olive" id="loginContinueBtn">Continue</button>
+        <button class="btn btn-olive" id="loginContinueBtn" data-i18n="login_continue">Continue</button>
 
         <div class="staff-link-wrap">
-          <a href="#" id="staffLoginLink" class="staff-link">I'm staff: sign in with my university email</a>
+          <a href="#" id="staffLoginLink" class="staff-link" data-i18n="login_email_link">Sign in with Email / ID &amp; Password</a>
+          <div style="margin-top:10px;">
+            <a href="register.html" class="staff-link" style="color:var(--color-clay);" data-i18n="login_reg_link">New student / professor? Register here (or scan QR)</a>
+          </div>
         </div>
 
         <div class="privacy-note">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          <span>We keep your name, email and role. Questions you type are saved anonymously.</span>
+          <span data-i18n="login_privacy">We keep your name, email and role. Questions you type are saved anonymously.</span>
         </div>
       </div>
     </div>
@@ -55,10 +67,12 @@
           <div class="home-hero-overlay">
             <div class="user-greeting-row">
               <div>
-                <h2 class="home-hello-title">Hello, <span id="homeUserName">—</span></h2>
+                <h2 class="home-hello-title"><span data-i18n="home_hello">Hello,</span> <span id="homeUserName">—</span></h2>
                 <div class="home-cohort-pill" id="homeUserCohort"></div>
               </div>
               <div class="header-user-actions">
+                <button class="icon-glass-btn lang-btn" onclick="toggleAppLanguage()" title="English / Tiếng Việt"><span class="js-lang-label">VI</span></button>
+                <button class="icon-glass-btn" onclick="toggleAppTheme()" title="Light / Dark mode"><span class="js-theme-icon">🌙</span></button>
                 <button class="icon-glass-btn" onclick="loadBroadcastNotice()" title="Refresh">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 </button>
@@ -72,14 +86,14 @@
         <div class="home-body-zone">
           <div class="floating-search-pill" onclick="switchNav(2)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Ask the guide — schedule, places, words…</span>
+            <span data-i18n="home_search">Ask the guide — schedule, places, words…</span>
             <div class="search-filter-icon">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
             </div>
           </div>
 
           <div class="home-section-head">
-            <span>Explore program</span>
+            <span data-i18n="home_explore">Explore program</span>
           </div>
 
           <!-- 2×2 Primary Navigation Tiles -->
@@ -89,8 +103,8 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
               <div class="tile-lg-meta">
-                <div class="tile-lg-name">Plan</div>
-                <div class="tile-lg-sub">Daily itinerary</div>
+                <div class="tile-lg-name" data-i18n="nav_plan">Plan</div>
+                <div class="tile-lg-sub" data-i18n="tile_plan_sub">Daily itinerary</div>
               </div>
             </div>
 
@@ -99,8 +113,8 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
               </div>
               <div class="tile-lg-meta">
-                <div class="tile-lg-name">Map</div>
-                <div class="tile-lg-sub">Can Tho landmarks</div>
+                <div class="tile-lg-name" data-i18n="nav_map">Map</div>
+                <div class="tile-lg-sub" data-i18n="tile_map_sub">Can Tho landmarks</div>
               </div>
             </div>
 
@@ -109,28 +123,27 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               </div>
               <div class="tile-lg-meta">
-                <div class="tile-lg-name">Culture</div>
-                <div class="tile-lg-sub">Approved articles</div>
+                <div class="tile-lg-name" data-i18n="nav_culture">Culture</div>
+                <div class="tile-lg-sub" data-i18n="tile_culture_sub">Approved articles</div>
               </div>
             </div>
 
-            <div class="home-tile-lg tile-lg-scan" onclick="showScanWipNotice()">
-              <div class="tile-icon-circle icon-bg-muted">
+            <div class="home-tile-lg tile-lg-scan" onclick="openQrScannerModal()">
+              <div class="tile-icon-circle icon-bg-olive">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
               </div>
-              <span class="tile-wip-badge">WIP</span>
               <div class="tile-lg-meta">
-                <div class="tile-lg-name">Scan</div>
-                <div class="tile-lg-sub">Coming soon</div>
+                <div class="tile-lg-name" data-i18n="tile_scan_name">Scan</div>
+                <div class="tile-lg-sub" data-i18n="tile_scan_sub">Scan place QR</div>
               </div>
             </div>
           </div>
 
           <!-- Can Tho Photo Strip -->
           <div class="home-photo-strip" aria-label="Can Tho highlights">
-            <img src="assets/images/cantho-floating-market.jpg" alt="Cai Rang Floating Market, Can Tho" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
-            <img src="assets/images/cantho-heritage-street.jpg" alt="Can Tho Heritage Street" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
-            <img src="assets/images/cantho-local-market.jpg" alt="Can Tho Local Market" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
+            <img src="assets/images/cantho-boat-market.jpg" alt="Cai Rang Floating Market, Can Tho" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
+            <img src="assets/images/cantho-street-vendor.jpg" alt="Can Tho Street Vendor" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
+            <img src="assets/images/cantho-market-stall.jpg" alt="Can Tho Local Market Stall" class="strip-photo" onclick="setHomeHeroPhoto(this.src)">
           </div>
 
           <!-- Bottom Broadcast / Coming Soon Card -->
@@ -157,7 +170,7 @@
         <div class="page-header-clean">
           <div class="header-title-row">
             <div>
-              <h2 class="screen-title-dark">Plan</h2>
+              <h2 class="screen-title-dark" data-i18n="nav_plan">Plan</h2>
               <div class="delegation-dark" id="planCohortSubtitle"></div>
             </div>
             <button class="icon-circle-light" onclick="loadPlanDays(activePlanDay)" title="Refresh schedule">
@@ -187,30 +200,30 @@
       <section id="tab-ask" class="tab-content">
         <div class="page-header-clean ask-header-clean">
           <div class="header-title-row">
-            <h2 class="screen-title-dark">Ask the guide</h2>
+            <h2 class="screen-title-dark" data-i18n="ask_title">Ask the guide</h2>
             <button class="status-toggle-pill" id="aiStatusPill" onclick="toggleGuideOffline()">
               <span class="status-dot"></span>
               <span id="aiStatusText">Online</span>
             </button>
           </div>
-          <p class="guide-subtitle-dark">Verified answers strictly from your program itinerary and approved Can Tho articles.</p>
+          <p class="guide-subtitle-dark" data-i18n="ask_sub">Ask about your schedule, approved Can Tho articles, this app, or simple questions about Vietnam &amp; the Philippines.</p>
         </div>
 
         <div class="offline-banner" id="offlineAlertBanner" style="display: none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path><path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
-          <span id="offlineBannerText">Offline mode. Searching the saved schedule.</span>
+          <span id="offlineBannerText" data-i18n="offline_banner">Offline mode. Searching the saved schedule.</span>
         </div>
 
         <div class="quick-chips-row" id="guideQuickChips">
-          <button class="chip" onclick="submitGuideQuery('What is on today?')">Today</button>
-          <button class="chip" onclick="submitGuideQuery('What is on tomorrow?')">Tomorrow</button>
-          <button class="chip" onclick="submitGuideQuery('Now and next')">Now and next</button>
+          <button class="chip" onclick="submitGuideQuery('What is on today?')" data-i18n="chip_today">Today</button>
+          <button class="chip" onclick="submitGuideQuery('Useful phrases in Vietnamese and Filipino')" data-i18n="chip_phrases">VN &amp; PH phrases</button>
+          <button class="chip" onclick="submitGuideQuery('How do I use this app?')" data-i18n="chip_help">App help</button>
         </div>
 
         <div class="chat-thread" id="chatThread"></div>
 
         <div class="chat-input-bar">
-          <input type="text" id="guideInput" placeholder="Ask about the schedule or Can Tho..." class="chat-input">
+          <input type="text" id="guideInput" data-i18n-placeholder="ask_ph" placeholder="Ask about the schedule or Can Tho..." class="chat-input">
           <button class="btn-send-round" onclick="handleSendGuide()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           </button>
@@ -223,32 +236,58 @@
           <div id="leafletMap"></div>
 
           <div class="map-top-chips">
-            <button class="chip active" onclick="filterMapPoints('Today')">Today</button>
-            <button class="chip" onclick="filterMapPoints('All')">All days</button>
-            <button class="chip" onclick="filterMapPoints('Culture')">Culture sites</button>
-            <div class="map-loc-btn" onclick="loadMapLocations()" title="Refresh locations">
+            <button class="chip" id="mapRouteChip" onclick="filterMapPoints('Route')" data-i18n="map_chip_route">Route</button>
+            <button class="chip active" onclick="filterMapPoints('Today')" data-i18n="map_chip_today">Today</button>
+            <button class="chip" onclick="filterMapPoints('All')" data-i18n="map_chip_all">All days</button>
+            <button class="chip" onclick="filterMapPoints('Culture')" data-i18n="map_chip_culture">Culture sites</button>
+            <div class="map-loc-btn" onclick="centerOnUserOrRefresh()" title="Live GPS / Refresh">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
             </div>
           </div>
 
-          <div class="schematic-label">Can Tho Interactive Map</div>
+          <div class="grab-nav-banner" id="grabNavBanner" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div class="grab-kicker" id="grabNavKicker">DAY 1 ROUTE</div>
+                <div class="grab-next-title" id="grabNavNextTitle">Heading to Stop 1</div>
+              </div>
+              <div class="grab-dist-pill" id="grabDistPill">Ready</div>
+            </div>
+            <div class="grab-route-day-bar" id="grabRouteDayBar"></div>
+          </div>
+
+          <div class="schematic-label" id="mapSchematicLabel" data-i18n="map_schematic">Can Tho Interactive Map</div>
 
           <div class="map-bottom-card" id="mapBottomCard" style="display:none;">
             <div class="pull-bar"></div>
-            <div class="map-pin-chips" id="mapPinChips"></div>
-            <div class="pin-title-row">
-              <div class="pin-circle" id="mapPinNumber">1</div>
-              <div>
-                <h3 class="pin-name" id="mapPinName">—</h3>
-                <div class="pin-sub" id="mapPinSub">—</div>
+            <div id="normalMapPanel">
+              <div class="map-pin-chips" id="mapPinChips"></div>
+              <div class="pin-title-row">
+                <div class="pin-circle" id="mapPinNumber">1</div>
+                <div>
+                  <h3 class="pin-name" id="mapPinName">—</h3>
+                  <div class="pin-sub" id="mapPinSub">—</div>
+                </div>
+              </div>
+              <div class="pin-actions">
+                <button class="btn btn-olive" id="mapDirectionsBtn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                  <span data-i18n="map_details">Details</span>
+                </button>
+                <button class="btn btn-outline" id="mapAskBtn" data-i18n="map_ask">Ask about this</button>
               </div>
             </div>
-            <div class="pin-actions">
-              <button class="btn btn-olive" id="mapDirectionsBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                Details
-              </button>
-              <button class="btn btn-outline" id="mapAskBtn">Ask about this</button>
+
+            <div id="grabRoutePanel" style="display:none;">
+              <div class="grab-panel-header">
+                <div>
+                  <div class="grab-panel-title" id="grabPanelTitle">Day Route</div>
+                  <div class="grab-panel-sub" id="grabPanelSub">0 of 0 stops reached</div>
+                </div>
+                <button type="button" class="grab-gps-btn" id="grabGpsToggleBtn" onclick="toggleStudentGps()" data-i18n="map_enable_gps">Enable GPS</button>
+              </div>
+              <div class="grab-stops-list" id="grabRouteStopsList"></div>
+              <div class="grab-panel-footer" id="grabPanelFooter"></div>
             </div>
           </div>
 
@@ -261,8 +300,8 @@
         <div class="page-header-clean">
           <div class="header-title-row">
             <div>
-              <h2 class="screen-title-dark">Culture</h2>
-              <div class="delegation-dark">Places and traditions from approved articles.</div>
+              <h2 class="screen-title-dark" data-i18n="nav_culture">Culture</h2>
+              <div class="delegation-dark" data-i18n="culture_sub">Places and traditions from approved articles.</div>
             </div>
             <button class="icon-circle-light" onclick="switchNav(0)" title="Home">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -271,32 +310,32 @@
         </div>
 
         <div class="body-sheet-clean">
-          <h3 class="section-h3">Browse by</h3>
+          <h3 class="section-h3" data-i18n="culture_browse">Browse by</h3>
           <div class="categories-row mt-2" id="cultureCategoriesRow">
             <div class="cat-circle-wrap" onclick="selectCultureCategory('Markets')">
               <div class="cat-circle bg-clay"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M2 19h20"></path><path d="M3 15l4-8 5 8"></path></svg></div>
-              <span>Markets</span>
+              <span data-i18n="cat_markets">Markets</span>
             </div>
             <div class="cat-circle-wrap" onclick="selectCultureCategory('Heritage')">
               <div class="cat-circle bg-delta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></div>
-              <span>Heritage</span>
+              <span data-i18n="cat_heritage">Heritage</span>
             </div>
             <div class="cat-circle-wrap" onclick="selectCultureCategory('Music')">
               <div class="cat-circle bg-mustard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></div>
-              <span>Music</span>
+              <span data-i18n="cat_music">Music</span>
             </div>
             <div class="cat-circle-wrap" onclick="selectCultureCategory('Food')">
               <div class="cat-circle bg-olive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path></svg></div>
-              <span>Food</span>
+              <span data-i18n="cat_food">Food</span>
             </div>
             <div class="cat-circle-wrap" onclick="selectCultureCategory('Words')">
               <div class="cat-circle bg-ink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
-              <span>Words</span>
+              <span data-i18n="cat_words">Words</span>
             </div>
           </div>
 
           <div class="section-title-row mt-4">
-            <h3 class="section-h3" id="placesSectionTitle">Articles &amp; Places</h3>
+            <h3 class="section-h3" id="placesSectionTitle" data-i18n="culture_articles_title">Articles &amp; Places</h3>
             <span class="activity-counter" id="cultureCount">0 articles</span>
           </div>
 
@@ -304,7 +343,7 @@
 
           <div class="word-card mt-4" id="wordToLearnCard" style="display:none;">
             <div>
-              <div class="word-label">Word to learn</div>
+              <div class="word-label" data-i18n="word_to_learn">Word to learn</div>
               <div class="word-viet" id="wordVietText">—</div>
               <div class="word-trans" id="wordTransText">—</div>
             </div>
@@ -331,14 +370,22 @@
         </div>
 
         <div class="body-sheet-clean">
-          <h3 class="section-h3 mb-3">What the guide knows</h3>
+          <div class="profile-invite-card mb-3">
+            <div>
+              <div class="profile-invite-label" data-i18n="more_invite_label">Your Invitation Code</div>
+              <div class="profile-invite-code" id="moreUserInviteCode">—</div>
+            </div>
+            <button type="button" class="btn-copy-code" onclick="copyMyInviteCode()" data-i18n="more_copy">Copy</button>
+          </div>
+
+          <h3 class="section-h3 mb-3" data-i18n="more_knows">What the guide knows</h3>
 
           <div class="know-card clickable" onclick="switchNav(1)">
             <div class="know-icon icon-olive">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             </div>
             <div class="flex-1">
-              <div class="know-title">Program itinerary</div>
+              <div class="know-title" data-i18n="more_itinerary_title">Program itinerary</div>
               <div class="know-desc" id="itineraryStatusLabel">—</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -358,8 +405,34 @@
           <div class="settings-card mt-4">
             <div class="setting-row">
               <div>
-                <div class="setting-title">Show how I answered</div>
-                <div class="setting-sub">Steps under every answer</div>
+                <div class="setting-title" data-i18n="set_lang_title">Language</div>
+                <div class="setting-sub" data-i18n="set_lang_sub">English or Tiếng Việt</div>
+              </div>
+              <div class="lang-segment-group">
+                <button type="button" class="lang-segment-btn js-lang-opt-en" onclick="setAppLanguage('en')">EN</button>
+                <button type="button" class="lang-segment-btn js-lang-opt-vi" onclick="setAppLanguage('vi')">VI</button>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title" data-i18n="set_dark_title">Dark mode</div>
+                <div class="setting-sub" data-i18n="set_dark_sub">Switch light &amp; dark theme</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleDarkMode" onchange="setAppTheme(this.checked ? 'dark' : 'light')">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <hr class="divider">
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title" data-i18n="set_steps_title">Show how I answered</div>
+                <div class="setting-sub" data-i18n="set_steps_sub">Steps under every answer</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="toggleSteps" checked>
@@ -371,7 +444,7 @@
 
             <div class="setting-row">
               <div>
-                <div class="setting-title">Keep schedule offline</div>
+                <div class="setting-title" data-i18n="set_offline_title">Keep schedule offline</div>
                 <div class="setting-sub" id="offlineSettingSub">—</div>
               </div>
               <label class="switch">
@@ -379,33 +452,23 @@
                 <span class="slider"></span>
               </label>
             </div>
-
-            <hr class="divider">
-
-            <div class="setting-row">
-              <div class="setting-title">Text size</div>
-              <div class="text-size-pills">
-                <button class="ts-btn active" id="tsNormalBtn" onclick="setTextSize(false)">A</button>
-                <button class="ts-btn" id="tsLargeBtn" onclick="setTextSize(true)" style="font-size:17px;">A</button>
-              </div>
-            </div>
           </div>
 
           <div class="link-card mt-3" onclick="switchNav(2)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
-            <span class="flex-1">Ask coordinator / Report issue</span>
+            <span class="flex-1" data-i18n="more_report">Ask coordinator / Report issue</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
 
           <div class="privacy-box mt-3">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <div>
-              <strong>Privacy</strong>
-              <p>We keep your name, email and role. Questions you type are saved without your name.</p>
+              <strong data-i18n="more_privacy_title">Privacy</strong>
+              <p data-i18n="more_privacy_desc">We keep your name, email and role. Questions you type are saved without your name.</p>
             </div>
           </div>
 
-          <button class="btn btn-outline btn-signout mt-4" onclick="handleSignOut()">Sign out</button>
+          <button class="btn btn-outline btn-signout mt-4" onclick="handleSignOut()" data-i18n="more_signout">Sign out</button>
         </div>
       </section>
 
@@ -413,12 +476,12 @@
       <nav class="mobile-nav-bar">
         <button class="nav-item active" onclick="switchNav(0)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-          <span>Home</span>
+          <span data-i18n="nav_home">Home</span>
         </button>
 
         <button class="nav-item" onclick="switchNav(1)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span>Plan</span>
+          <span data-i18n="nav_plan">Plan</span>
         </button>
 
         <button class="nav-ask-circle" onclick="switchNav(2)" title="Ask the Guide">
@@ -427,17 +490,17 @@
 
         <button class="nav-item" onclick="switchNav(3)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-          <span>Map</span>
+          <span data-i18n="nav_map">Map</span>
         </button>
 
         <button class="nav-item" onclick="switchNav(4)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          <span>Culture</span>
+          <span data-i18n="nav_culture">Culture</span>
         </button>
 
         <button class="nav-item" onclick="switchNav(5)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-          <span>More</span>
+          <span data-i18n="nav_more">More</span>
         </button>
       </nav>
     </div>
@@ -454,6 +517,75 @@
       <div class="curved-sheet body-sheet-clean" id="detailSheetContent"></div>
     </div>
 
-  <script src="app.js"></script>
+    <!-- Modal: Welcome / Invitation Code Issued After Login -->
+    <div id="modal-invite-code" class="invite-popup-overlay" style="display:none;">
+      <div class="invite-popup-card">
+        <div class="invite-popup-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h3 class="invite-popup-title" data-i18n="popup_invite_title">Your Invitation Code</h3>
+        <p class="invite-popup-sub" data-i18n="popup_invite_sub">Save this code! You can use it anytime to sign in directly.</p>
+        <div class="invite-code-pill-lg" id="popupInviteCodeText">—</div>
+        <div class="invite-popup-actions">
+          <button type="button" class="btn btn-outline" onclick="copyMyInviteCode(this)" data-i18n="popup_copy">Copy Code</button>
+          <button type="button" class="btn btn-olive" onclick="closeInviteCodeModal()" data-i18n="popup_continue">Continue to App</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Camera QR Scanner & Scanned Place Info -->
+    <div id="modal-qr-scanner" class="full-screen-modal">
+      <div class="page-header-clean" style="padding:16px 18px;">
+        <div class="header-title-row">
+          <div>
+            <h2 class="screen-title-dark" style="font-size:20px;" data-i18n="scan_modal_title">QR Place Scanner</h2>
+            <div class="delegation-dark" data-i18n="scan_modal_sub">Point camera at a Can Tho location QR code</div>
+          </div>
+          <button class="icon-circle-light" onclick="closeQrScannerModal()" title="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="body-sheet-clean" style="overflow-y:auto;">
+        <div id="scanCameraSection">
+          <div class="qr-viewfinder-box">
+            <video id="qrScannerVideo" playsinline muted autoplay></video>
+            <canvas id="qrScannerCanvas" style="display:none;"></canvas>
+            <div class="qr-scan-frame">
+              <div class="qr-scan-line"></div>
+            </div>
+            <div class="qr-cam-status" id="qrCamStatus">Starting device camera...</div>
+          </div>
+
+          <div id="qrHttpsHint" style="display:none; margin-top:10px;">
+            <a id="qrHttpsLink" href="#" class="btn btn-olive" style="display:flex; align-items:center; justify-content:center; text-decoration:none; width:100%;">
+              Open Secure HTTPS for In-App Camera
+            </a>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button type="button" class="btn btn-outline flex-1" onclick="switchQrCamera()" data-i18n="scan_switch_cam">Switch Camera</button>
+            <button type="button" class="btn btn-olive flex-1" onclick="_startCameraScanner()" data-i18n="scan_retry_cam">Restart Camera</button>
+          </div>
+
+          <div id="scanErrorMsg" class="login-error" style="display:none; margin-top:10px;"></div>
+
+          <details style="margin-top:14px; padding-top:10px; border-top:1px solid var(--color-divider);">
+            <summary style="font-size:12px; font-weight:700; color:var(--color-muted); cursor:pointer;" data-i18n="scan_manual_lbl">No camera? Enter QR code ID manually</summary>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input type="text" id="manualQrInput" class="text-input" placeholder="e.g. LOC-CTU-MAIN, ACT-..., ART-..." style="flex:1;">
+              <button type="button" class="btn-copy-code" onclick="submitManualQrLookup()" data-i18n="scan_lookup_btn">Open</button>
+            </div>
+          </details>
+        </div>
+
+        <div id="scanResultSection" style="display:none;">
+          <!-- Populated dynamically with photo & details of the scanned place -->
+        </div>
+      </div>
+    </div>
+
+  <script src="app.js?v=7"></script>
 </body>
 </html>

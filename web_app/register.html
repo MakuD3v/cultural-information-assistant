@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Cultural Information Assistant (Can Tho)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <link rel="stylesheet" href="app.css">
+  <style>
+    .role-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .role-choice-btn {
+      padding: 12px 14px;
+      min-height: 46px;
+      border-radius: 16px;
+      border: 1.5px solid var(--color-divider);
+      background: var(--color-card);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .role-choice-btn.active {
+      background: var(--color-sage-tint);
+      border-color: var(--color-olive);
+      color: var(--color-olive-dark);
+      box-shadow: 0 4px 12px rgba(106, 138, 63, 0.14);
+    }
+    .reg-grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+    .pending-status-card {
+      background: var(--color-card);
+      border: 1.5px solid #D1DFB7;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      margin-top: 8px;
+    }
+    .pending-icon-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--color-sage-tint);
+      color: var(--color-olive-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .status-result-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--color-paper);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-view active">
+    <div class="art-banner login-hero">
+      <img src="assets/images/cantho-heritage-street.jpg" alt="Can Tho Cultural Exchange" class="hero-photo">
+      <div class="exchange-tag">SorSU × CTU Registration</div>
+      <div class="hero-utility-bar">
+        <button type="button" class="utility-pill-btn" onclick="toggleRegLanguage()" title="Switch Language"><span class="js-reg-lang">VI</span></button>
+        <button type="button" class="utility-pill-btn" onclick="toggleRegTheme()" title="Light / Dark mode"><span class="js-reg-theme">🌙</span></button>
+      </div>
+    </div>
+
+    <div class="curved-sheet login-sheet" id="registerFormSection">
+      <div class="greeting-sub" data-i18n="reg_kicker">QR Registration · Đăng ký tài khoản</div>
+      <h1 class="login-heading" data-i18n="reg_heading">Create your<br>program account</h1>
+      <p class="login-subtext" data-i18n="reg_sub">Fill in your details below. After registering, sign in to receive your personal invitation code.</p>
+
+      <form id="registerForm" onsubmit="submitRegistration(event)">
+        <label class="field-label" data-i18n="reg_role_lbl">I am a</label>
+        <div class="role-toggle-row">
+          <button type="button" class="role-choice-btn active" data-role="student" onclick="selectRole('student', this)" data-i18n="reg_student">Student</button>
+          <button type="button" class="role-choice-btn" data-role="professor" onclick="selectRole('professor', this)" data-i18n="reg_prof">Professor</button>
+        </div>
+
+        <div class="input-block">
+          <label class="field-label" id="nameLabel">Student Name</label>
+          <input type="text" id="regFullName" class="text-input" placeholder="e.g. Mika Reyes" required>
+        </div>
+
+        <div class="reg-grid-2">
+          <div class="input-block">
+            <label class="field-label" id="idLabel">Student ID</label>
+            <input type="text" id="regSchoolId" class="text-input" placeholder="e.g. 2024-00123" required>
+          </div>
+          <div class="input-block">
+            <label class="field-label" data-i18n="reg_age_lbl">Age</label>
+            <input type="number" id="regAge" class="text-input" placeholder="21" min="15" max="120" required>
+          </div>
+        </div>
+
+        <div class="input-block">
+          <label class="field-label" data-i18n="reg_email_lbl">Email Address</label>
+          <input type="email" id="regEmail" class="text-input" placeholder="name@sorsu.edu.ph" required>
+          <span class="field-hint" data-i18n="reg_email_hint">Use your email or ID + password to sign in and get your invitation code.</span>
+        </div>
+
+        <div class="input-block">
+          <label class="field-label" data-i18n="reg_pwd_lbl">Password</label>
+          <input type="password" id="regPassword" class="text-input" placeholder="Create a password (min. 4 chars)" minlength="4" required>
+        </div>
+
+        <div id="registerError" class="login-error" style="display:none; margin-bottom:14px;"></div>
+
+        <button type="submit" class="btn btn-olive" id="registerSubmitBtn" data-i18n="reg_submit">Register Account</button>
+      </form>
+
+      <div class="staff-link-wrap" style="margin-bottom:12px;">
+        <a href="/app/" class="staff-link" data-i18n="reg_signin_link">Already have an invitation code? Sign in here</a>
+      </div>
+    </div>
+
+    <div class="curved-sheet login-sheet" id="registerPendingSection" style="display:none;">
+      <div class="pending-status-card">
+        <div class="pending-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h2 class="login-heading" style="font-size:22px; margin-bottom:6px;" data-i18n="reg_done_title">Registration Complete!</h2>
+        <p style="font-size:13.5px; font-weight:700; color:var(--color-olive-dark); margin-bottom:10px;">Đăng ký tài khoản thành công</p>
+        <p class="login-subtext" style="margin-bottom:18px;">
+          Welcome, <strong id="submittedName">participant</strong> (<span id="submittedId">—</span>).
+          Your account (<strong id="submittedEmail">—</strong>) is ready!
+          Log in with your email or ID and password to receive your invitation code.
+        </p>
+
+        <a id="goToLoginBtn" href="/app/" class="btn btn-olive" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; width:100%;" data-i18n="reg_done_btn">
+          Log In to Receive Invitation Code
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    let selectedRole = 'student';
+    let lastSubmittedEmail = '';
+    let regLang = localStorage.getItem('cultural_lang') === 'vi' ? 'vi' : 'en';
+    let regTheme = localStorage.getItem('cultural_theme') === 'dark' ? 'dark' : 'light';
+
+    const REG_I18N = {
+      en: {
+        reg_kicker: 'QR Registration · Đăng ký tài khoản',
+        reg_heading: 'Create your<br>program account',
+        reg_sub: 'Fill in your details below. After registering, sign in to receive your personal invitation code.',
+        reg_role_lbl: 'I am a',
+        reg_student: 'Student',
+        reg_prof: 'Professor',
+        reg_age_lbl: 'Age',
+        reg_email_lbl: 'Email Address',
+        reg_email_hint: 'Use your email or ID + password to sign in and get your invitation code.',
+        reg_pwd_lbl: 'Password',
+        reg_submit: 'Register Account',
+        reg_signin_link: 'Already have an invitation code? Sign in here',
+        reg_done_title: 'Registration Complete!',
+        reg_done_btn: 'Log In to Receive Invitation Code'
+      },
+      vi: {
+        reg_kicker: 'Đăng ký QR · QR Registration',
+        reg_heading: 'Tạo tài khoản<br>chương trình của bạn',
+        reg_sub: 'Điền thông tin bên dưới. Sau khi đăng ký, hãy đăng nhập để nhận mã mời cá nhân.',
+        reg_role_lbl: 'Tôi là',
+        reg_student: 'Sinh viên',
+        reg_prof: 'Giảng viên',
+        reg_age_lbl: 'Tuổi',
+        reg_email_lbl: 'Địa chỉ Email',
+        reg_email_hint: 'Dùng email hoặc mã số + mật khẩu để đăng nhập và nhận mã mời.',
+        reg_pwd_lbl: 'Mật khẩu',
+        reg_submit: 'Đăng ký tài khoản',
+        reg_signin_link: 'Đã có mã mời? Đăng nhập tại đây',
+        reg_done_title: 'Đăng ký thành công!',
+        reg_done_btn: 'Đăng nhập để nhận mã mời'
+      }
+    };
+
+    function applyRegTheme(t) {
+      regTheme = t === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', regTheme);
+      localStorage.setItem('cultural_theme', regTheme);
+      document.querySelectorAll('.js-reg-theme').forEach(el => el.textContent = regTheme === 'dark' ? '☀️' : '🌙');
+    }
+    function toggleRegTheme() { applyRegTheme(regTheme === 'dark' ? 'light' : 'dark'); }
+
+    function applyRegLanguage(l) {
+      regLang = l === 'vi' ? 'vi' : 'en';
+      document.documentElement.lang = regLang;
+      localStorage.setItem('cultural_lang', regLang);
+      const dict = REG_I18N[regLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) {
+          if (dict[k].includes('<br>')) el.innerHTML = dict[k];
+          else el.textContent = dict[k];
+        }
+      });
+      document.querySelectorAll('.js-reg-lang').forEach(el => el.textContent = regLang === 'vi' ? 'EN' : 'VI');
+      updateRegRoleLabels();
+    }
+    function toggleRegLanguage() { applyRegLanguage(regLang === 'en' ? 'vi' : 'en'); }
+
+    function updateRegRoleLabels() {
+      const nameLbl = document.getElementById('nameLabel');
+      const idLbl = document.getElementById('idLabel');
+      if (regLang === 'vi') {
+        if (nameLbl) nameLbl.textContent = selectedRole === 'professor' ? 'Họ tên Giảng viên' : 'Họ tên Sinh viên';
+        if (idLbl) idLbl.textContent = selectedRole === 'professor' ? 'Mã Giảng viên' : 'Mã Sinh viên';
+      } else {
+        if (nameLbl) nameLbl.textContent = selectedRole === 'professor' ? 'Professor Name' : 'Student Name';
+        if (idLbl) idLbl.textContent = selectedRole === 'professor' ? 'Professor ID' : 'Student ID';
+      }
+    }
+
+    applyRegTheme(regTheme);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyRegTheme(regTheme);
+      applyRegLanguage(regLang);
+      if (typeof window.anime === 'function') {
+        window.anime({
+          targets: '#registerFormSection > *',
+          translateY: [14, 0],
+          opacity: [0, 1],
+          delay: window.anime.stagger(45),
+          duration: 420,
+          easing: 'easeOutCubic'
+        });
+      }
+    });
+
+    function selectRole(role, btn) {
+      selectedRole = role;
+      document.querySelectorAll('.role-choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateRegRoleLabels();
+    }
+
+    async function submitRegistration(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('registerError');
+      const btn = document.getElementById('registerSubmitBtn');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Registering...';
+
+      const payload = {
+        full_name: document.getElementById('regFullName').value.trim(),
+        school_id: document.getElementById('regSchoolId').value.trim(),
+        role: selectedRole,
+        email: document.getElementById('regEmail').value.trim(),
+        age: parseInt(document.getElementById('regAge').value, 10),
+        password: document.getElementById('regPassword').value
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errEl.textContent = data.detail || 'Could not complete registration. Please check your details.';
+          errEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Register Account';
+          return;
+        }
+
+        lastSubmittedEmail = data.email;
+        document.getElementById('submittedName').textContent = data.full_name;
+        document.getElementById('submittedId').textContent = data.school_id;
+        document.getElementById('submittedEmail').textContent = data.email;
+        const loginBtn = document.getElementById('goToLoginBtn');
+        if (loginBtn) {
+          loginBtn.href = `/app/?login_email=${encodeURIComponent(data.email)}`;
+        }
+
+        document.getElementById('registerFormSection').style.display = 'none';
+        document.getElementById('registerPendingSection').style.display = 'block';
+      } catch (err) {
+        errEl.textContent = 'Unable to connect to the server. Make sure the backend is running.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Register Account';
+      }
+    }
+
+    async function checkMyStatus() {
+      if (!lastSubmittedEmail) return;
+      const box = document.getElementById('statusResultBox');
+      box.style.display = 'block';
+      box.textContent = 'Checking status...';
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/registration-status?query=${encodeURIComponent(lastSubmittedEmail)}`);
+        const data = await res.json();
+        box.textContent = data.message || 'Status unavailable.';
+      } catch (_) {
+        box.textContent = 'Could not reach server.';
+      }
+    }
+  </script>
+</body>
+</html>

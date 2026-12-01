@@ -8,35 +8,71 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <div class="admin-wrapper">
+  <!-- Secure Administrator Login Gate -->
+  <div id="adminAuthOverlay" style="width:100%; max-width:440px; margin:auto; background:var(--color-card); border-radius:28px; padding:28px 24px; box-shadow:0 20px 54px rgba(0,0,0,0.18); border:1px solid var(--color-divider);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span class="badge badge-subtle" style="background:var(--color-sage-tint); color:var(--color-olive-dark);">SorSU × CTU Authority</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="admin-util-btn" onclick="toggleAdminLanguage()"><span class="js-admin-lang-label">VI</span></button>
+        <button type="button" class="admin-util-btn" onclick="toggleAdminTheme()"><span class="js-admin-theme-icon">🌙</span></button>
+      </div>
+    </div>
+    <h1 style="font-size:23px; font-weight:800; color:var(--color-ink); margin-bottom:6px;" data-i18n="auth_title">Coordinator Sign In</h1>
+    <p style="font-size:13px; color:var(--color-muted); margin-bottom:18px;" data-i18n="auth_sub">Protected administrator console. Enter your coordinator code/email and password.</p>
+    <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
+      <div class="form-group">
+        <label data-i18n="auth_user_lbl">Coordinator Code or Email</label>
+        <input type="text" id="adminUsernameInput" class="form-input" placeholder="e.g. ADMIN-CTU-01" required>
+      </div>
+      <div class="form-group">
+        <label data-i18n="auth_pwd_lbl">Administrator Password</label>
+        <input type="password" id="adminPasswordInput" class="form-input" placeholder="Enter administrator password" required>
+      </div>
+      <div id="adminLoginError" style="display:none; color:#B91C1C; background:#FEE2E2; border-radius:12px; padding:9px 12px; font-size:12.5px; font-weight:700; margin-bottom:12px;"></div>
+      <button type="submit" class="btn btn-primary" id="adminLoginBtn" style="width:100%;" data-i18n="auth_btn">Unlock Admin Console</button>
+    </form>
+  </div>
+
+  <div class="admin-wrapper" id="adminMainWrapper" style="display:none;">
     <!-- Top Green Header -->
     <header class="admin-header">
       <div class="header-content">
         <div class="header-left">
           <h1 class="header-title" id="pageMainTitle">Dashboard Overview</h1>
           <div class="header-badges">
-            <span class="badge badge-subtle">Coordinator Console</span>
+            <span class="badge badge-subtle" data-i18n="admin_console_badge">Coordinator Console</span>
             <span class="badge badge-draft" id="draftVersionBadge">—</span>
           </div>
         </div>
         <div class="header-right">
+          <button type="button" class="admin-util-btn" onclick="toggleAdminLanguage()" title="Switch Language">
+            <span class="js-admin-lang-label">VI</span>
+          </button>
+          <button type="button" class="admin-util-btn" onclick="toggleAdminTheme()" title="Light / Dark mode">
+            <span class="js-admin-theme-icon">🌙</span>
+          </button>
+          <button type="button" class="admin-util-btn" onclick="openChangePasswordModal()" title="Change Admin Password">🔒</button>
+          <button type="button" class="admin-util-btn" onclick="adminLogout()" title="Sign Out">Sign Out</button>
           <button class="btn btn-preview" onclick="window.open('/app/', '_blank')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            Preview as student
+            <span data-i18n="admin_preview_btn">Preview as student</span>
           </button>
         </div>
       </div>
 
       <!-- Navigation tabs -->
       <nav class="admin-nav">
-        <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
-        <button class="nav-tab" data-tab="itinerary">Itinerary</button>
-        <button class="nav-tab" data-tab="culture">Culture</button>
-        <button class="nav-tab" data-tab="locations">Map Locations</button>
-        <button class="nav-tab" data-tab="approvals">Broadcast &amp; Approvals <span class="nav-count" id="navApprovalCount">0</span></button>
+        <button class="nav-tab active" data-tab="dashboard" data-i18n="tab_dashboard">Dashboard</button>
+        <button class="nav-tab" data-tab="itinerary" data-i18n="tab_itinerary">Itinerary</button>
+        <button class="nav-tab" data-tab="culture" data-i18n="tab_culture">Culture</button>
+        <button class="nav-tab" data-tab="locations" data-i18n="tab_locations">Map Locations</button>
+        <button class="nav-tab" data-tab="registrations"><span data-i18n="tab_registrations">QR &amp; Users</span> <span class="nav-count" id="navRegCount">0</span></button>
+        <button class="nav-tab" data-tab="approvals"><span data-i18n="tab_approvals">Broadcast &amp; Approvals</span> <span class="nav-count" id="navApprovalCount">0</span></button>
       </nav>
     </header>
 
@@ -53,69 +89,74 @@
 
       <!-- Tab 1: Admin Dashboard Overview -->
       <section id="tab-dashboard" class="tab-pane active">
-        <h2 class="section-title">Program Administration Overview</h2>
-        <p class="section-subtitle">Real-time PostgreSQL status for SorSU × CTU Can Tho Exchange Program.</p>
+        <h2 class="section-title" data-i18n="dash_title">Program Administration Overview</h2>
+        <p class="section-subtitle" data-i18n="dash_sub">Real-time PostgreSQL status for SorSU × CTU Can Tho Exchange Program.</p>
 
         <div class="stats-grid" id="statsGrid">
           <div class="stat-card" style="cursor:pointer;" onclick="switchTab('itinerary')">
             <div class="stat-num" id="statTotalActivities">0</div>
-            <div class="stat-label">Itinerary Activities</div>
+            <div class="stat-label" data-i18n="stat_acts">Itinerary Activities</div>
             <div class="stat-desc" id="statDayActivities">0 published · 0 drafts</div>
           </div>
           <div class="stat-card" style="cursor:pointer;" onclick="switchTab('culture')">
             <div class="stat-num" id="statArticles">0</div>
-            <div class="stat-label">Cultural Articles</div>
-            <div class="stat-desc">Approved cultural entries</div>
+            <div class="stat-label" data-i18n="stat_arts">Cultural Articles</div>
+            <div class="stat-desc" data-i18n="stat_arts_desc">Approved cultural entries</div>
           </div>
           <div class="stat-card" style="cursor:pointer;" onclick="switchTab('locations')">
             <div class="stat-num" id="statLocations">0</div>
-            <div class="stat-label">Map Locations</div>
-            <div class="stat-desc">Plotted landmarks</div>
+            <div class="stat-label" data-i18n="stat_locs">Map Locations</div>
+            <div class="stat-desc" data-i18n="stat_locs_desc">Plotted landmarks</div>
           </div>
           <div class="stat-card" style="cursor:pointer;" onclick="switchTab('approvals')">
             <div class="stat-num" id="statPendingApprovals">0</div>
-            <div class="stat-label">Pending Reviews</div>
-            <div class="stat-desc">Faculty requests</div>
+            <div class="stat-label" data-i18n="stat_revs">Pending Reviews</div>
+            <div class="stat-desc" data-i18n="stat_revs_desc">Faculty requests</div>
           </div>
         </div>
 
-        <div class="card mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card mt-3" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
           <div>
-            <div class="card-title" style="font-size:16px;">Registered Accounts</div>
-            <div class="card-subtitle">Students, faculty &amp; coordinators in database</div>
+            <div class="card-title" style="font-size:16px;" data-i18n="dash_reg_title">Registered Accounts &amp; QR Sign-Up</div>
+            <div class="card-subtitle" id="statPendingRegText">0 registered via QR · Students, faculty &amp; coordinators</div>
           </div>
-          <div class="stat-num" id="statParticipants">0</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="stat-num" id="statParticipants">0</div>
+            <button class="btn-primary-sm" onclick="switchTab('registrations')" data-i18n="tab_registrations">QR &amp; Users</button>
+          </div>
         </div>
 
         <div class="card mt-3">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <h3 class="card-title" style="margin-bottom:0;">Active Broadcast Notice</h3>
-            <button class="btn-primary-sm" onclick="switchTab('approvals')">Edit</button>
+            <h3 class="card-title" style="margin-bottom:0;" data-i18n="dash_broadcast_title">Active Broadcast Notice</h3>
+            <button class="btn-primary-sm" onclick="switchTab('approvals')" data-i18n="btn_edit">Edit</button>
           </div>
           <p class="card-text" id="activeBroadcastText">Loading...</p>
           <div class="card-meta" id="activeBroadcastMeta" style="font-size:12px; color:var(--color-muted); margin-top:4px;"></div>
         </div>
 
         <div class="card mt-3">
-          <h3 class="card-title" style="font-size:16px; margin-bottom:10px;">Quick Data Entry</h3>
+          <h3 class="card-title" style="font-size:16px; margin-bottom:10px;" data-i18n="dash_quick_title">Quick Data Entry</h3>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-primary-sm" onclick="switchTab('itinerary'); openAddModal();">+ Add Activity</button>
-            <button class="btn-primary-sm" onclick="switchTab('culture'); openAddArticleModal();">+ Add Cultural Article</button>
-            <button class="btn-primary-sm" onclick="switchTab('locations'); openAddLocationModal();">+ Add Map Location</button>
+            <button class="btn-primary-sm" onclick="switchTab('itinerary'); openAddModal();" data-i18n="q_add_act">+ Add Activity</button>
+            <button class="btn-primary-sm" onclick="switchTab('culture'); openAddArticleModal();" data-i18n="q_add_art">+ Add Cultural Article</button>
+            <button class="btn-primary-sm" onclick="switchTab('locations'); openAddLocationModal();" data-i18n="q_add_loc">+ Add Map Location</button>
+            <button class="btn-primary-sm" onclick="switchTab('registrations');" data-i18n="q_show_qr">Show Login QR Code</button>
           </div>
         </div>
       </section>
 
       <!-- Tab 2: Itinerary Planner -->
       <section id="tab-itinerary" class="tab-pane">
-        <div class="section-header">
+        <div class="section-header" style="flex-wrap:wrap; gap:10px;">
           <div class="day-indicator">
             <h2 class="section-title" id="adminDayTitle">Day 1</h2>
             <span class="activity-counter" id="activityCountLabel">0 activities</span>
           </div>
-          <!-- Day selector pills (Day 1 to Day 7) -->
-          <div class="day-switcher" id="daySwitcher">
-            <!-- Rendered by JS -->
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <!-- Dynamic Day selector pills -->
+            <div class="day-switcher" id="daySwitcher"></div>
+            <button class="btn-primary-sm" onclick="addProgramDay()" title="Add another program day" data-i18n="btn_add_day">+ Add Day</button>
           </div>
         </div>
 
@@ -127,13 +168,13 @@
         <!-- Add Activity Button -->
         <button class="btn btn-add-dashed" onclick="openAddModal()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          Add activity for this day
+          <span data-i18n="btn_add_act_day">Add activity for this day</span>
         </button>
 
         <!-- Bottom Action Bar -->
         <div class="action-footer">
-          <button class="btn btn-secondary" id="discardBtn" onclick="discardDraft()">Discard drafts</button>
-          <button class="btn btn-primary" id="publishBtn" onclick="publishDraft()">Publish drafts</button>
+          <button class="btn btn-secondary" id="discardBtn" onclick="discardDraft()" data-i18n="btn_discard">Discard drafts</button>
+          <button class="btn btn-primary" id="publishBtn" onclick="publishDraft()" data-i18n="btn_publish_drafts">Publish drafts</button>
         </div>
       </section>
 
@@ -141,22 +182,22 @@
       <section id="tab-culture" class="tab-pane">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Cultural Articles</h2>
-            <p class="section-subtitle">Manage cultural articles, citation stubs &amp; vocabulary.</p>
+            <h2 class="section-title" data-i18n="cult_title">Cultural Articles</h2>
+            <p class="section-subtitle" data-i18n="cult_sub">Manage cultural articles, citation stubs &amp; vocabulary.</p>
           </div>
           <button class="btn btn-primary-sm" onclick="openAddArticleModal()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            Add Article
+            <span data-i18n="btn_add_art">Add Article</span>
           </button>
         </div>
 
         <div class="cat-filter-chips" id="cultureFilterChips">
-          <button class="chip active" onclick="filterAdminCulture('All')">All</button>
-          <button class="chip" onclick="filterAdminCulture('Markets')">Markets</button>
-          <button class="chip" onclick="filterAdminCulture('Heritage')">Heritage</button>
-          <button class="chip" onclick="filterAdminCulture('Music')">Music</button>
-          <button class="chip" onclick="filterAdminCulture('Food')">Food</button>
-          <button class="chip" onclick="filterAdminCulture('Words')">Words</button>
+          <button class="chip active" onclick="filterAdminCulture('All')" data-i18n="chip_all">All</button>
+          <button class="chip" onclick="filterAdminCulture('Markets')" data-i18n="cat_markets">Markets</button>
+          <button class="chip" onclick="filterAdminCulture('Heritage')" data-i18n="cat_heritage">Heritage</button>
+          <button class="chip" onclick="filterAdminCulture('Music')" data-i18n="cat_music">Music</button>
+          <button class="chip" onclick="filterAdminCulture('Food')" data-i18n="cat_food">Food</button>
+          <button class="chip" onclick="filterAdminCulture('Words')" data-i18n="cat_words">Words</button>
         </div>
 
         <div class="admin-cards-list mt-3" id="adminCultureList">
@@ -166,15 +207,73 @@
 
       <!-- Tab 4: Locations & Map Points -->
       <section id="tab-locations" class="tab-pane">
-        <div class="section-header">
+        <div class="section-header" style="flex-wrap:wrap; gap:10px;">
           <div>
-            <h2 class="section-title">Map Locations</h2>
-            <p class="section-subtitle">Locations and landmarks displayed on the student map.</p>
+            <h2 class="section-title" data-i18n="tab_locations">Map Locations</h2>
+            <p class="section-subtitle" data-i18n="loc_sub">Click anywhere on the map to add a location &amp; assign an activity, or switch days below.</p>
           </div>
           <button class="btn btn-primary-sm" onclick="openAddLocationModal()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            Add Location
+            <span data-i18n="btn_add_loc">Add Location</span>
           </button>
+        </div>
+
+        <div class="cat-filter-chips" id="locationDayChips" style="margin-bottom:12px;">
+          <!-- Rendered dynamically by JS (All Days, Day 1..N) -->
+        </div>
+
+        <div class="card mb-4" style="padding:0; overflow:hidden; position:relative;">
+          <div id="adminLeafletMap" style="width:100%; height:360px; z-index:1;"></div>
+          <div style="padding:10px 14px; font-size:12px; color:var(--color-muted); background:var(--color-card); border-top:1px solid var(--color-divider); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span data-i18n="loc_tip">Tip: Click anywhere on the map to drop a pinpoint, or click any existing pin to add it to a Day Route.</span>
+            <span id="adminMapCountLabel" style="font-weight:700; color:var(--color-olive-dark);">0 pins</span>
+          </div>
+        </div>
+
+        <!-- Day Route Builder Card -->
+        <div class="card mb-4" id="routeBuilderCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" style="margin-bottom:2px;" data-i18n="route_builder_title">Day Route Builder</h3>
+              <p class="card-subtitle" style="margin:0;" data-i18n="route_builder_sub">Pick a day, add your map pinpoints in order, preview the path on the map, and publish to students.</p>
+            </div>
+            <span id="routeStatusBadge" class="tag-stub">Drafting</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label data-i18n="route_day_lbl">Route Day</label>
+              <select id="routeDaySelect" class="form-input" onchange="onRouteDaySelectChange()">
+                <option value="1">Day 1</option>
+              </select>
+            </div>
+            <div class="form-group flex-2">
+              <label data-i18n="route_title_lbl">Route Title</label>
+              <input type="text" id="routeTitleInput" class="form-input" placeholder="e.g. Day 1 Heritage &amp; Market Route">
+            </div>
+          </div>
+
+          <div class="form-row" style="align-items:flex-end;">
+            <div class="form-group flex-2" style="margin-bottom:0;">
+              <label data-i18n="route_add_lbl">Add Pinpoint Stop to Route</label>
+              <select id="routeStopPicker" class="form-input">
+                <option value="">-- Select a pinpoint --</option>
+              </select>
+            </div>
+            <button type="button" class="btn-primary-sm" style="height:40px;" onclick="addSelectedStopToRoute()" data-i18n="btn_add_stop">+ Add Stop</button>
+          </div>
+
+          <div id="routeStopsList" class="route-stops-list mt-3">
+            <!-- Ordered stops rendered by JS -->
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+            <button type="button" class="btn-secondary" style="padding:9px 14px; font-size:12.5px;" onclick="clearCurrentRouteDraft()" data-i18n="btn_clear_stops">Clear Stops</button>
+            <button type="button" class="btn-secondary" style="padding:9px 14px; font-size:12.5px;" onclick="saveAdminRoute('draft')" data-i18n="btn_save_draft">Save Draft</button>
+            <button type="button" class="btn-primary-sm" style="padding:9px 16px; font-size:13px;" onclick="saveAdminRoute('published')" data-i18n="btn_publish_route">Publish Route to Students</button>
+          </div>
+
+          <div id="adminRoutesList" class="mt-3"></div>
         </div>
 
         <div class="admin-cards-list mt-3" id="adminLocationsList">
@@ -182,34 +281,81 @@
         </div>
       </section>
 
-      <!-- Tab 5: Approvals & Broadcast -->
+      <!-- Tab 5: QR Code Generator & Pending User Registrations -->
+      <section id="tab-registrations" class="tab-pane">
+        <div class="card mb-4">
+          <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center;">
+            <div style="background:white; border:1px solid var(--color-divider); border-radius:18px; padding:12px; display:inline-flex; align-items:center; justify-content:center; box-shadow:var(--shadow-card);">
+              <img id="registrationQrImg" src="" alt="Registration QR Code" style="width:170px; height:170px; display:block; border-radius:8px;">
+            </div>
+            <div class="flex-1" style="min-width:240px;">
+              <h2 class="section-title" style="margin-bottom:4px;" data-i18n="qr_title">Participant Sign-Up QR Code</h2>
+              <p class="section-subtitle" style="margin-bottom:12px;" data-i18n="qr_sub">
+                Students and professors scan this QR code to register with their Name, ID, Email, Age, and Password. After signing in, they receive their personal Invitation Code.
+              </p>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label data-i18n="qr_base_lbl">Server Base URL (for phone scanning)</label>
+                <input type="text" id="qrBaseUrlInput" class="form-input" placeholder="http://192.168.x.x:8000">
+              </div>
+              <div style="font-size:12px; color:var(--color-muted); margin-bottom:10px; word-break:break-all;">
+                QR Target: <a id="registrationQrLink" href="/app/register.html" target="_blank" style="color:var(--color-olive-dark); font-weight:700;">—</a>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn-primary-sm" onclick="refreshQrCode()" data-i18n="qr_update">Update QR</button>
+                <button class="btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="downloadQrCode()" data-i18n="qr_dl">Download PNG</button>
+                <button class="btn-secondary" style="padding:7px 14px; font-size:12.5px;" onclick="copyQrLink()" data-i18n="qr_copy">Copy Link</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" data-i18n="reg_list_title">Registered Participants</h2>
+            <p class="section-subtitle" data-i18n="reg_list_sub">View everyone who registered via the QR sign-up form and their invitation codes.</p>
+          </div>
+        </div>
+
+        <div class="cat-filter-chips" id="regFilterChips">
+          <button class="chip active" onclick="filterAdminRegistrations('all', this)" data-i18n="reg_all">All Registered</button>
+          <button class="chip" onclick="filterAdminRegistrations('student', this)" data-i18n="reg_students">Students</button>
+          <button class="chip" onclick="filterAdminRegistrations('professor', this)" data-i18n="reg_profs">Professors</button>
+          <button class="chip" onclick="filterAdminRegistrations('pending', this)" data-i18n="reg_pending">Pending</button>
+        </div>
+
+        <div class="admin-cards-list mt-3" id="registrationsList">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Tab 6: Approvals & Broadcast -->
       <section id="tab-approvals" class="tab-pane">
         <!-- Broadcast Manager -->
         <div class="card mb-4">
-          <h3 class="card-title">Coordinator Daily Broadcast Notice</h3>
-          <p class="card-subtitle">Pushed live to student Home and Plan screens (leave empty to show Coming Soon).</p>
+          <h3 class="card-title" data-i18n="bc_title">Coordinator Daily Broadcast Notice</h3>
+          <p class="card-subtitle" data-i18n="bc_sub">Pushed live to student Home and Plan screens (leave empty to show Coming Soon).</p>
           <div class="form-group mt-2">
-            <label>Broadcast Message</label>
+            <label data-i18n="bc_msg_lbl">Broadcast Message</label>
             <input type="text" id="broadcastMsgInput" value="" placeholder="Enter live notice for participants..." class="form-input">
           </div>
           <div class="form-row">
             <div class="form-group flex-1">
-              <label>Time Label</label>
+              <label data-i18n="bc_time_lbl">Time Label</label>
               <input type="text" id="broadcastTimeInput" value="" placeholder="e.g. 06:10" class="form-input">
             </div>
             <div class="form-group flex-1">
-              <label>Active Program Day</label>
+              <label data-i18n="bc_day_lbl">Active Program Day</label>
               <input type="number" id="broadcastDayInput" value="1" min="1" max="20" class="form-input">
             </div>
           </div>
           <div style="display:flex; gap:10px; margin-top:8px;">
-            <button class="btn btn-primary" onclick="saveBroadcastNotice()">Update Broadcast Notice</button>
-            <button class="btn btn-secondary" onclick="clearBroadcastNotice()">Clear Notice</button>
+            <button class="btn btn-primary" onclick="saveBroadcastNotice()" data-i18n="bc_update">Update Broadcast Notice</button>
+            <button class="btn btn-secondary" onclick="clearBroadcastNotice()" data-i18n="bc_clear">Clear Notice</button>
           </div>
         </div>
 
-        <h2 class="section-title">Faculty Change Requests</h2>
-        <p class="section-subtitle">Requests submitted by visiting professors requiring coordinator action.</p>
+        <h2 class="section-title" data-i18n="rev_title">Faculty Change Requests</h2>
+        <p class="section-subtitle" data-i18n="rev_sub">Requests submitted by visiting professors requiring coordinator action.</p>
         <div class="approvals-list mt-2" id="approvalsList">
           <!-- Populated dynamically via JS -->
         </div>
@@ -266,10 +412,19 @@
           </div>
 
           <div class="form-group">
-            <label>Linked Map Location (optional)</label>
-            <select id="actLocationId" class="form-input">
-              <option value="">-- None --</option>
+            <label>Linked Map Location (optional — or click the map below)</label>
+            <select id="actLocationId" class="form-input" onchange="onActLocationSelectChange()">
+              <option value="">-- Click map below or choose existing --</option>
             </select>
+            <input type="hidden" id="actPinLat" value="">
+            <input type="hidden" id="actPinLng" value="">
+            <div id="activityPickerMap" class="map-picker-box"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:5px;">
+              <span id="actMapStatusLabel" style="font-size:11.5px; color:var(--color-muted);">
+                Click anywhere on the map to drop a pinpoint for this day &amp; activity.
+              </span>
+              <button type="button" class="btn-secondary" id="clearActPinBtn" style="padding:4px 10px; font-size:11px; display:none;" onclick="clearActivityMapPin()">Clear Pin</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -409,11 +564,11 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label>Latitude</label>
-              <input type="number" step="0.0001" id="locLat" placeholder="10.0338" class="form-input">
+              <input type="number" step="any" id="locLat" placeholder="10.0338" class="form-input">
             </div>
             <div class="form-group flex-1">
               <label>Longitude</label>
-              <input type="number" step="0.0001" id="locLng" placeholder="105.7876" class="form-input">
+              <input type="number" step="any" id="locLng" placeholder="105.7876" class="form-input">
             </div>
             <div class="form-group flex-1">
               <label>Map Ref Label</label>
@@ -426,15 +581,117 @@
             <textarea id="locDesc" rows="2" placeholder="Brief description of the landmark..." class="form-input"></textarea>
           </div>
 
+          <div class="form-group">
+            <label>Place Picture (shown when students scan this location's QR code)</label>
+            <div class="form-row" style="align-items:center;">
+              <input type="text" id="locImageUrl" placeholder="Upload photo or paste image URL..." class="form-input flex-2" oninput="updateLocImagePreview()">
+              <label class="btn-secondary" style="padding:9px 12px; font-size:12px; cursor:pointer; margin:0; white-space:nowrap;">
+                Upload Photo
+                <input type="file" id="locImageFileInput" accept="image/*" style="display:none;" onchange="uploadLocationPhoto(this)">
+              </label>
+            </div>
+            <img id="locImagePreview" class="loc-preview-banner" src="" alt="Location preview" style="display:none;">
+          </div>
+
+          <div style="border-top:1px solid var(--color-divider); padding-top:12px; margin-top:12px;">
+            <div style="font-size:12.5px; font-weight:800; color:var(--color-olive-dark); margin-bottom:8px;">
+              Assign Day &amp; Activity to this Pinpoint
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Program Day</label>
+                <select id="locAssignDay" class="form-input" onchange="onLocationAssignDayChange()">
+                  <option value="1">Day 1</option>
+                </select>
+              </div>
+              <div class="form-group flex-2">
+                <label>Activity for Selected Day</label>
+                <select id="locExistingActivityId" class="form-input" onchange="onLocationExistingActivityChange()">
+                  <option value="">-- Create new activity below (or pin only) --</option>
+                </select>
+              </div>
+            </div>
+            <div id="locNewActivityFields">
+              <div class="form-group">
+                <label>New Activity Title (leave blank for pinpoint only)</label>
+                <input type="text" id="locAssignTitle" placeholder="e.g. Morning River Field Study" class="form-input">
+              </div>
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label>Start Time</label>
+                  <input type="text" id="locAssignStart" value="09:00" placeholder="09:00" class="form-input">
+                </div>
+                <div class="form-group flex-1">
+                  <label>End Time</label>
+                  <input type="text" id="locAssignEnd" value="11:00" placeholder="11:00" class="form-input">
+                </div>
+                <div class="form-group flex-1">
+                  <label>Audience</label>
+                  <select id="locAssignAudience" class="form-input">
+                    <option value="Everyone">Everyone</option>
+                    <option value="Students only">Students only</option>
+                    <option value="Staff only">Staff only</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="modal-actions">
             <button type="button" class="btn btn-secondary" onclick="closeLocationModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Location</button>
+            <button type="submit" class="btn btn-primary" id="saveLocationBtn">Save &amp; Publish Pinpoint</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Printable QR Code Poster (Locations, Itinerary & Culture) -->
+    <div class="modal-overlay" id="printLocationQrModal">
+      <div class="modal-content">
+        <div class="print-qr-poster">
+          <div id="posterKindBadge" style="font-size:11px; font-weight:800; color:#4F6B2C; letter-spacing:0.6px; text-transform:uppercase; margin-bottom:6px;">
+            SorSU × CTU Cultural Exchange · Can Tho
+          </div>
+          <img id="posterPlacePhoto" class="poster-photo" src="" alt="Place photo" style="display:none;">
+          <h3 id="posterPlaceName" style="font-size:20px; font-weight:800; margin:0 0 4px;">—</h3>
+          <div id="posterPlaceAddress" style="font-size:12.5px; color:#767D70; margin-bottom:8px;">—</div>
+          <img id="posterQrImg" class="poster-qr" src="" alt="Printable QR Code">
+          <div id="posterScanHint" style="font-size:12.5px; font-weight:700; color:#1F261C; margin-top:6px;">
+            Scan with the Cultural Assistant App to view details
+          </div>
+          <div id="posterQrCodeText" style="font-size:11px; color:#767D70; margin-top:4px; word-break:break-all;">—</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closePrintLocationQrModal()">Close</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadLocationQrPng()">Download PNG</button>
+          <button type="button" class="btn btn-primary" onclick="window.print()">Print QR Poster</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Change Admin Password -->
+    <div class="modal-overlay" id="changePasswordModal">
+      <div class="modal-content">
+        <h3 class="modal-title">Change Administrator Password</h3>
+        <form onsubmit="submitChangePassword(event)">
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="currAdminPwdInput" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>New Password (min. 8 characters)</label>
+            <input type="password" id="newAdminPwdInput" class="form-input" minlength="8" required>
+          </div>
+          <div id="changePwdMsg" style="display:none; font-size:12.5px; font-weight:700; margin-bottom:10px;"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Update Password</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <script src="admin.js"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>
